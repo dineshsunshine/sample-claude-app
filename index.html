@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUNKISSED — Micro Bikinis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ========== RESET & BASE ========== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: #0a0a0a;
+      color: #fff;
+      overflow-x: hidden;
+    }
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+
+    /* ========== CUSTOM CURSOR ========== */
+    .cursor-dot {
+      width: 8px; height: 8px;
+      background: #ff4da6;
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 10000;
+      transition: transform .1s;
+      mix-blend-mode: difference;
+    }
+    .cursor-ring {
+      width: 40px; height: 40px;
+      border: 2px solid rgba(255, 77, 166, 0.5);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 10000;
+      transition: transform .15s ease-out, width .3s, height .3s;
+      mix-blend-mode: difference;
+    }
+
+    /* ========== ANIMATED BACKGROUND BLOBS ========== */
+    .blob-container {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.35;
+      animation: blobFloat 20s ease-in-out infinite alternate;
+    }
+    .blob-1 { width: 600px; height: 600px; background: #ff2d87; top: -10%; left: -5%; animation-delay: 0s; }
+    .blob-2 { width: 500px; height: 500px; background: #ff8c00; top: 30%; right: -10%; animation-delay: -5s; }
+    .blob-3 { width: 700px; height: 700px; background: #a855f7; bottom: -10%; left: 20%; animation-delay: -10s; }
+    .blob-4 { width: 400px; height: 400px; background: #06b6d4; top: 60%; left: -15%; animation-delay: -15s; }
+
+    @keyframes blobFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(80px, -60px) scale(1.1); }
+      66% { transform: translate(-40px, 40px) scale(0.9); }
+      100% { transform: translate(60px, -80px) scale(1.05); }
+    }
+
+    /* ========== PARTICLE CANVAS ========== */
+    #particles {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* ========== NAV ========== */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 1.5rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      backdrop-filter: blur(20px);
+      background: rgba(10, 10, 10, 0.4);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      transition: transform .4s;
+    }
+    nav.hidden { transform: translateY(-100%); }
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ff4da6, #ff8c00, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 4px;
+    }
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      position: relative;
+      padding-bottom: 4px;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 2px;
+      background: linear-gradient(90deg, #ff4da6, #ff8c00);
+      transition: width .3s ease;
+    }
+    .nav-links a:hover::after { width: 100%; }
+    .cart-btn {
+      background: linear-gradient(135deg, #ff4da6, #ff8c00);
+      border: none;
+      color: #fff;
+      padding: 0.6rem 1.5rem;
+      border-radius: 50px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform .2s;
+    }
+    .cart-btn:hover { transform: scale(1.05); }
+    .cart-btn .shine {
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      animation: shine 3s infinite;
+    }
+    @keyframes shine {
+      0% { left: -100%; }
+      50%, 100% { left: 100%; }
+    }
+
+    /* ========== HERO ========== */
+    .hero {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+    .hero-badge {
+      display: inline-block;
+      padding: 0.5rem 1.5rem;
+      border: 1px solid rgba(255, 77, 166, 0.4);
+      border-radius: 50px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #ff4da6;
+      margin-bottom: 2rem;
+      animation: fadeInUp 1s ease 0.2s both;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 10vw, 8rem);
+      line-height: 1;
+      margin-bottom: 1.5rem;
+      animation: fadeInUp 1s ease 0.4s both;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, #ff4da6, #ff8c00, #a855f7, #06b6d4);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientShift 4s ease infinite;
+    }
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .hero p {
+      font-size: 1.1rem;
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.7);
+      max-width: 500px;
+      margin-bottom: 2.5rem;
+      animation: fadeInUp 1s ease 0.6s both;
+    }
+    .hero-cta {
+      display: flex;
+      gap: 1rem;
+      animation: fadeInUp 1s ease 0.8s both;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #ff4da6, #ff8c00);
+      color: #fff;
+      padding: 1rem 2.5rem;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform .3s, box-shadow .3s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 40px rgba(255, 77, 166, 0.4);
+    }
+    .btn-primary .btn-shimmer {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      animation: shine 2.5s infinite;
+    }
+    .btn-outline {
+      background: transparent;
+      color: #fff;
+      padding: 1rem 2.5rem;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      transition: border-color .3s, background .3s;
+    }
+    .btn-outline:hover {
+      border-color: #ff4da6;
+      background: rgba(255, 77, 166, 0.1);
+    }
+
+    /* Scrolling marquee */
+    .hero-marquee {
+      position: absolute;
+      bottom: 5rem;
+      width: 100%;
+      overflow: hidden;
+      opacity: 0.07;
+    }
+    .marquee-inner {
+      display: flex;
+      white-space: nowrap;
+      animation: marquee 30s linear infinite;
+    }
+    .marquee-inner span {
+      font-family: 'Playfair Display', serif;
+      font-size: 8rem;
+      font-weight: 700;
+      padding-right: 2rem;
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Scroll indicator */
+    .scroll-indicator {
+      position: absolute;
+      bottom: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      animation: fadeInUp 1s ease 1.2s both;
+    }
+    .scroll-indicator span {
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+    }
+    .scroll-line {
+      width: 1px;
+      height: 60px;
+      background: linear-gradient(to bottom, #ff4da6, transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 1; transform: scaleY(1); }
+      50% { opacity: 0.3; transform: scaleY(0.5); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ========== SECTION COMMON ========== */
+    section {
+      position: relative;
+      z-index: 2;
+      padding: 6rem 2rem;
+    }
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #ff4da6;
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      margin-bottom: 1rem;
+    }
+    .section-subtitle {
+      font-weight: 300;
+      color: rgba(255,255,255,0.6);
+      max-width: 600px;
+      margin-bottom: 3rem;
+    }
+
+    /* ========== FEATURED COLLECTIONS ========== */
+    #collections { text-align: center; }
+    .collections-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .collection-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      aspect-ratio: 3/4;
+      cursor: pointer;
+      group: true;
+    }
+    .collection-card .card-bg {
+      position: absolute;
+      inset: 0;
+      transition: transform .6s ease;
+    }
+    .collection-card:hover .card-bg { transform: scale(1.1); }
+    .collection-card .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 60%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 2rem;
+      transition: background .4s;
+    }
+    .collection-card:hover .card-overlay {
+      background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(255,77,166,0.1) 60%);
+    }
+    .collection-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+      transform: translateY(20px);
+      transition: transform .4s;
+    }
+    .collection-card:hover h3 { transform: translateY(0); }
+    .collection-card .card-cta {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #ff4da6;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity .4s, transform .4s;
+    }
+    .collection-card:hover .card-cta {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* SVG wave divider */
+    .wave-divider {
+      position: relative;
+      z-index: 2;
+      margin-top: -2px;
+    }
+    .wave-divider svg {
+      display: block;
+      width: 100%;
+    }
+
+    /* ========== PRODUCTS ========== */
+    #shop {
+      text-align: center;
+      background: linear-gradient(180deg, rgba(255,77,166,0.03) 0%, transparent 100%);
+    }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .product-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: transform .4s, box-shadow .4s;
+      cursor: pointer;
+    }
+    .product-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 60px rgba(255, 77, 166, 0.15);
+    }
+    .product-img {
+      aspect-ratio: 1;
+      overflow: hidden;
+      position: relative;
+    }
+    .product-img .img-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      transition: transform .6s;
+    }
+    .product-card:hover .img-placeholder { transform: scale(1.1) rotate(3deg); }
+    .product-img .quick-add {
+      position: absolute;
+      bottom: -50px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #ff4da6, #ff8c00);
+      color: #fff;
+      border: none;
+      padding: 0.8rem 2rem;
+      border-radius: 50px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: bottom .4s ease;
+      white-space: nowrap;
+    }
+    .product-card:hover .quick-add { bottom: 1rem; }
+    .product-info {
+      padding: 1.5rem;
+      text-align: left;
+    }
+    .product-info h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      margin-bottom: 0.3rem;
+    }
+    .product-info .product-type {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.4);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+    .product-info .price {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #ff4da6;
+    }
+    .product-info .old-price {
+      text-decoration: line-through;
+      color: rgba(255,255,255,0.3);
+      font-size: 0.85rem;
+      margin-left: 0.5rem;
+    }
+    .product-colors {
+      display: flex;
+      gap: 0.4rem;
+      margin-top: 0.8rem;
+    }
+    .color-dot {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: border-color .2s, transform .2s;
+    }
+    .color-dot:hover { transform: scale(1.3); border-color: #fff; }
+
+    /* ========== HOT DEAL BANNER ========== */
+    .hot-deal {
+      position: relative;
+      z-index: 2;
+      padding: 4rem 2rem;
+      text-align: center;
+      overflow: hidden;
+    }
+    .hot-deal-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 4rem 2rem;
+      border-radius: 30px;
+      background: linear-gradient(135deg, rgba(255,77,166,0.15), rgba(168,85,247,0.15));
+      border: 1px solid rgba(255,77,166,0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    .hot-deal-inner::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 30px;
+      background: linear-gradient(135deg, #ff4da6, #ff8c00, #a855f7, #06b6d4);
+      z-index: -1;
+      animation: borderRotate 4s linear infinite;
+      background-size: 400% 400%;
+    }
+    @keyframes borderRotate {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .hot-deal-inner::after {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      border-radius: 28px;
+      background: #0a0a0a;
+      z-index: -1;
+    }
+    .hot-deal h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      margin-bottom: 1rem;
+    }
+    .hot-deal h2 span {
+      background: linear-gradient(135deg, #ff4da6, #ff8c00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hot-deal p {
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 2rem;
+    }
+    .countdown {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .countdown-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .countdown-item .num {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ff4da6, #ff8c00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1;
+    }
+    .countdown-item .label {
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      margin-top: 0.3rem;
+    }
+
+    /* ========== FEATURES / WHY US ========== */
+    #features {
+      text-align: center;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .feature-card {
+      padding: 2.5rem 1.5rem;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.05);
+      transition: transform .4s, border-color .4s, background .4s;
+    }
+    .feature-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(255,77,166,0.3);
+      background: rgba(255,77,166,0.05);
+    }
+    .feature-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      display: inline-block;
+      animation: iconBounce 2s ease-in-out infinite;
+    }
+    .feature-card:nth-child(2) .feature-icon { animation-delay: 0.3s; }
+    .feature-card:nth-child(3) .feature-icon { animation-delay: 0.6s; }
+    .feature-card:nth-child(4) .feature-icon { animation-delay: 0.9s; }
+    @keyframes iconBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .feature-card h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      margin-bottom: 0.5rem;
+    }
+    .feature-card p {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.5);
+      line-height: 1.6;
+    }
+
+    /* ========== TESTIMONIALS ========== */
+    #reviews {
+      text-align: center;
+      background: linear-gradient(180deg, transparent, rgba(168,85,247,0.03));
+    }
+    .testimonials-track {
+      display: flex;
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow-x: auto;
+      padding-bottom: 1rem;
+      scroll-snap-type: x mandatory;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .testimonials-track::-webkit-scrollbar { display: none; }
+    .testimonial-card {
+      flex: 0 0 350px;
+      scroll-snap-align: center;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: left;
+      transition: transform .3s;
+    }
+    .testimonial-card:hover { transform: scale(1.03); }
+    .stars { color: #ff8c00; font-size: 1rem; margin-bottom: 1rem; }
+    .testimonial-card blockquote {
+      font-style: italic;
+      color: rgba(255,255,255,0.7);
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+    }
+    .reviewer {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .reviewer-avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      background: linear-gradient(135deg, #ff4da6, #a855f7);
+    }
+    .reviewer-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .reviewer-handle {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.4);
+    }
+
+    /* ========== INSTAGRAM / GALLERY ========== */
+    #gallery {
+      text-align: center;
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .gallery-item {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+    .gallery-item .gallery-bg {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      transition: transform .5s;
+    }
+    .gallery-item:hover .gallery-bg { transform: scale(1.15) rotate(3deg); }
+    .gallery-item .gallery-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(255,77,166,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity .3s;
+    }
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+    .gallery-overlay span {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    /* ========== NEWSLETTER ========== */
+    #newsletter {
+      text-align: center;
+      padding: 6rem 2rem;
+    }
+    .newsletter-form {
+      display: flex;
+      gap: 0.5rem;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    .newsletter-form input {
+      flex: 1;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 50px;
+      padding: 1rem 1.5rem;
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color .3s;
+    }
+    .newsletter-form input::placeholder { color: rgba(255,255,255,0.3); }
+    .newsletter-form input:focus { border-color: #ff4da6; }
+    .newsletter-form button {
+      background: linear-gradient(135deg, #ff4da6, #ff8c00);
+      color: #fff;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 50px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform .2s;
+      white-space: nowrap;
+    }
+    .newsletter-form button:hover { transform: scale(1.05); }
+
+    /* ========== FOOTER ========== */
+    footer {
+      position: relative;
+      z-index: 2;
+      padding: 4rem 2rem 2rem;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto 3rem;
+    }
+    .footer-brand .logo { margin-bottom: 1rem; }
+    .footer-brand p {
+      color: rgba(255,255,255,0.4);
+      font-size: 0.85rem;
+      line-height: 1.7;
+    }
+    .footer-col h5 {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      color: rgba(255,255,255,0.6);
+    }
+    .footer-col a {
+      display: block;
+      color: rgba(255,255,255,0.35);
+      font-size: 0.85rem;
+      margin-bottom: 0.6rem;
+      transition: color .2s;
+    }
+    .footer-col a:hover { color: #ff4da6; }
+    .footer-bottom {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.3);
+    }
+    .social-links { display: flex; gap: 1rem; }
+    .social-links a {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color .3s, background .3s;
+      font-size: 0.9rem;
+    }
+    .social-links a:hover {
+      border-color: #ff4da6;
+      background: rgba(255,77,166,0.1);
+    }
+
+    /* ========== SCROLL REVEAL ========== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(50px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ========== FLOATING ACTION ========== */
+    .fab {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 999;
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff4da6, #ff8c00);
+      border: none;
+      color: #fff;
+      font-size: 1.5rem;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(255,77,166,0.4);
+      transition: transform .3s;
+      animation: fabPulse 2s ease-in-out infinite;
+    }
+    .fab:hover { transform: scale(1.1); }
+    @keyframes fabPulse {
+      0%, 100% { box-shadow: 0 10px 30px rgba(255,77,166,0.4); }
+      50% { box-shadow: 0 10px 50px rgba(255,77,166,0.7); }
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+      .newsletter-form { flex-direction: column; }
+      .countdown { gap: 1rem; }
+      .hero-cta { flex-direction: column; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Custom cursor -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Animated background blobs -->
+  <div class="blob-container">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+  </div>
+
+  <!-- Particle canvas -->
+  <canvas id="particles"></canvas>
+
+  <!-- Navigation -->
+  <nav id="mainNav">
+    <div class="logo">SUNKISSED</div>
+    <div class="nav-links">
+      <a href="#collections">Collections</a>
+      <a href="#shop">Shop</a>
+      <a href="#features">Why Us</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#gallery">Gallery</a>
+    </div>
+    <button class="cart-btn">
+      <span class="shine"></span>
+      &#128722; Cart (0)
+    </button>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-badge">&#9733; New Summer 2026 Drop &#9733;</div>
+    <h1><span>Micro Bikinis</span><br/>For Bold Souls</h1>
+    <p>Dare to bare. Handcrafted micro bikinis designed for those who live life unapologetically in the sun.</p>
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">
+        <span class="btn-shimmer"></span>
+        Shop Now
+      </button>
+      <button class="btn-outline" onclick="document.getElementById('collections').scrollIntoView({behavior:'smooth'})">
+        Explore
+      </button>
+    </div>
+    <div class="hero-marquee">
+      <div class="marquee-inner">
+        <span>SUNKISSED &bull; MICRO BIKINI &bull; SUMMER VIBES &bull; BOLD &bull; FEARLESS &bull; </span>
+        <span>SUNKISSED &bull; MICRO BIKINI &bull; SUMMER VIBES &bull; BOLD &bull; FEARLESS &bull; </span>
+      </div>
+    </div>
+    <div class="scroll-indicator">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- Collections -->
+  <section id="collections">
+    <div class="reveal">
+      <p class="section-label" style="text-align:center;">Curated For You</p>
+      <h2 class="section-title" style="text-align:center;">Featured Collections</h2>
+      <p class="section-subtitle" style="margin:0 auto 3rem;">From tropical paradise to poolside glam — find your vibe.</p>
+    </div>
+    <div class="collections-grid">
+      <div class="collection-card reveal">
+        <div class="card-bg" style="background: linear-gradient(135deg, #ff4da6, #ff8c00); display:flex; align-items:center; justify-content:center; font-size:6rem;">&#127965;</div>
+        <div class="card-overlay">
+          <h3>Tropical Heat</h3>
+          <span class="card-cta">Shop Collection &rarr;</span>
+        </div>
+      </div>
+      <div class="collection-card reveal">
+        <div class="card-bg" style="background: linear-gradient(135deg, #a855f7, #06b6d4); display:flex; align-items:center; justify-content:center; font-size:6rem;">&#127754;</div>
+        <div class="card-overlay">
+          <h3>Ocean Breeze</h3>
+          <span class="card-cta">Shop Collection &rarr;</span>
+        </div>
+      </div>
+      <div class="collection-card reveal">
+        <div class="card-bg" style="background: linear-gradient(135deg, #f59e0b, #ef4444); display:flex; align-items:center; justify-content:center; font-size:6rem;">&#9728;&#65039;</div>
+        <div class="card-overlay">
+          <h3>Golden Hour</h3>
+          <span class="card-cta">Shop Collection &rarr;</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section id="shop">
+    <div class="reveal">
+      <p class="section-label" style="text-align:center;">Bestsellers</p>
+      <h2 class="section-title" style="text-align:center;">Shop Micro Bikinis</h2>
+      <p class="section-subtitle" style="margin:0 auto 3rem;">Ultra-minimal designs. Maximum confidence.</p>
+    </div>
+    <div class="products-grid">
+      <!-- Product 1 -->
+      <div class="product-card reveal">
+        <div class="product-img">
+          <div class="img-placeholder" style="background: linear-gradient(135deg, #ff4da6, #ff8c00);">&#128089;</div>
+          <button class="quick-add">+ Quick Add</button>
+        </div>
+        <div class="product-info">
+          <h4>Malibu String</h4>
+          <p class="product-type">Micro Triangle Set</p>
+          <div>
+            <span class="price">$49</span>
+            <span class="old-price">$79</span>
+          </div>
+          <div class="product-colors">
+            <span class="color-dot" style="background:#ff4da6;"></span>
+            <span class="color-dot" style="background:#ff8c00;"></span>
+            <span class="color-dot" style="background:#fff;"></span>
+            <span class="color-dot" style="background:#000;"></span>
+          </div>
+        </div>
+      </div>
+      <!-- Product 2 -->
+      <div class="product-card reveal">
+        <div class="product-img">
+          <div class="img-placeholder" style="background: linear-gradient(135deg, #a855f7, #ec4899);">&#128089;</div>
+          <button class="quick-add">+ Quick Add</button>
+        </div>
+        <div class="product-info">
+          <h4>Ibiza Thong</h4>
+          <p class="product-type">Extreme Micro Set</p>
+          <div>
+            <span class="price">$59</span>
+            <span class="old-price">$89</span>
+          </div>
+          <div class="product-colors">
+            <span class="color-dot" style="background:#a855f7;"></span>
+            <span class="color-dot" style="background:#ec4899;"></span>
+            <span class="color-dot" style="background:#06b6d4;"></span>
+          </div>
+        </div>
+      </div>
+      <!-- Product 3 -->
+      <div class="product-card reveal">
+        <div class="product-img">
+          <div class="img-placeholder" style="background: linear-gradient(135deg, #06b6d4, #3b82f6);">&#128089;</div>
+          <button class="quick-add">+ Quick Add</button>
+        </div>
+        <div class="product-info">
+          <h4>Côte d'Azur</h4>
+          <p class="product-type">Bandeau Micro Set</p>
+          <div>
+            <span class="price">$55</span>
+          </div>
+          <div class="product-colors">
+            <span class="color-dot" style="background:#06b6d4;"></span>
+            <span class="color-dot" style="background:#3b82f6;"></span>
+            <span class="color-dot" style="background:#fff;"></span>
+          </div>
+        </div>
+      </div>
+      <!-- Product 4 -->
+      <div class="product-card reveal">
+        <div class="product-img">
+          <div class="img-placeholder" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">&#128089;</div>
+          <button class="quick-add">+ Quick Add</button>
+        </div>
+        <div class="product-info">
+          <h4>Rio Carnival</h4>
+          <p class="product-type">Brazilian Cut Set</p>
+          <div>
+            <span class="price">$45</span>
+            <span class="old-price">$70</span>
+          </div>
+          <div class="product-colors">
+            <span class="color-dot" style="background:#f59e0b;"></span>
+            <span class="color-dot" style="background:#ef4444;"></span>
+            <span class="color-dot" style="background:#10b981;"></span>
+            <span class="color-dot" style="background:#000;"></span>
+          </div>
+        </div>
+      </div>
+      <!-- Product 5 -->
+      <div class="product-card reveal">
+        <div class="product-img">
+          <div class="img-placeholder" style="background: linear-gradient(135deg, #10b981, #06b6d4);">&#128089;</div>
+          <button class="quick-add">+ Quick Add</button>
+        </div>
+        <div class="product-info">
+          <h4>Bali Bliss</h4>
+          <p class="product-type">Halter Micro Set</p>
+          <div>
+            <span class="price">$52</span>
+          </div>
+          <div class="product-colors">
+            <span class="color-dot" style="background:#10b981;"></span>
+            <span class="color-dot" style="background:#06b6d4;"></span>
+            <span class="color-dot" style="background:#fff;"></span>
+          </div>
+        </div>
+      </div>
+      <!-- Product 6 -->
+      <div class="product-card reveal">
+        <div class="product-img">
+          <div class="img-placeholder" style="background: linear-gradient(135deg, #000, #333);">&#128089;</div>
+          <button class="quick-add">+ Quick Add</button>
+        </div>
+        <div class="product-info">
+          <h4>Midnight</h4>
+          <p class="product-type">Sheer Mesh Micro</p>
+          <div>
+            <span class="price">$65</span>
+            <span class="old-price">$95</span>
+          </div>
+          <div class="product-colors">
+            <span class="color-dot" style="background:#000; border: 1px solid #333;"></span>
+            <span class="color-dot" style="background:#8b0000;"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hot Deal -->
+  <div class="hot-deal reveal">
+    <div class="hot-deal-inner">
+      <p class="section-label">Limited Time</p>
+      <h2>Summer Flash Sale — <span>40% Off</span></h2>
+      <p>Use code <strong style="color:#ff4da6;">SUNKISSED40</strong> at checkout. Hurry, offer ends soon!</p>
+      <div class="countdown" id="countdown">
+        <div class="countdown-item"><span class="num" id="cd-hours">23</span><span class="label">Hours</span></div>
+        <div class="countdown-item"><span class="num" id="cd-mins">59</span><span class="label">Minutes</span></div>
+        <div class="countdown-item"><span class="num" id="cd-secs">59</span><span class="label">Seconds</span></div>
+      </div>
+      <button class="btn-primary" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">
+        <span class="btn-shimmer"></span>
+        Claim Your Deal
+      </button>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <section id="features">
+    <div class="reveal">
+      <p class="section-label" style="text-align:center;">The SUNKISSED Difference</p>
+      <h2 class="section-title" style="text-align:center;">Why Choose Us</h2>
+      <p class="section-subtitle" style="margin:0 auto 3rem;">We're not just bikinis. We're a lifestyle.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <span class="feature-icon">&#127800;</span>
+        <h4>Handcrafted</h4>
+        <p>Every piece is hand-stitched with premium fabrics for the perfect fit and feel against your skin.</p>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon">&#9889;</span>
+        <h4>Fast Shipping</h4>
+        <p>Free worldwide express shipping. Get your bikini in 2-5 days, beach-ready guaranteed.</p>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon">&#127758;</span>
+        <h4>Eco-Friendly</h4>
+        <p>Made from recycled ocean plastics and sustainable materials. Look good, feel good, do good.</p>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon">&#128150;</span>
+        <h4>Body Positive</h4>
+        <p>Inclusive sizing from XXS to 4XL. Every body is a bikini body. Confidence looks gorgeous on everyone.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reviews -->
+  <section id="reviews">
+    <div class="reveal">
+      <p class="section-label" style="text-align:center;">Real Reviews</p>
+      <h2 class="section-title" style="text-align:center;">What Our Babes Say</h2>
+      <p class="section-subtitle" style="margin:0 auto 3rem;">Join 50,000+ happy customers worldwide.</p>
+    </div>
+    <div class="testimonials-track reveal">
+      <div class="testimonial-card">
+        <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <blockquote>"Absolutely obsessed! The Malibu String fits like a dream. I got so many compliments at the beach. Already ordering my second set!"</blockquote>
+        <div class="reviewer">
+          <div class="reviewer-avatar">&#128131;</div>
+          <div>
+            <div class="reviewer-name">Jessica M.</div>
+            <div class="reviewer-handle">@jessicaswims</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <blockquote>"Best quality micro bikini I've ever owned. The fabric is incredibly soft and the colors haven't faded after a whole summer of use."</blockquote>
+        <div class="reviewer">
+          <div class="reviewer-avatar">&#128587;</div>
+          <div>
+            <div class="reviewer-name">Aisha K.</div>
+            <div class="reviewer-handle">@aishabeachlife</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <blockquote>"The Rio Carnival set is FIRE. I was nervous to try micro but the fit is so flattering. SUNKISSED made me a convert for life!"</blockquote>
+        <div class="reviewer">
+          <div class="reviewer-avatar">&#128131;</div>
+          <div>
+            <div class="reviewer-name">Luna R.</div>
+            <div class="reviewer-handle">@lunainrio</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <blockquote>"Fast shipping, gorgeous packaging, and the bikini itself is pure art. The Côte d'Azur is now my go-to for every vacation."</blockquote>
+        <div class="reviewer">
+          <div class="reviewer-avatar">&#128587;</div>
+          <div>
+            <div class="reviewer-name">Sophie L.</div>
+            <div class="reviewer-handle">@sophietravels</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <section id="gallery">
+    <div class="reveal">
+      <p class="section-label" style="text-align:center;">#SUNKISSEDBABES</p>
+      <h2 class="section-title" style="text-align:center;">Join the Community</h2>
+      <p class="section-subtitle" style="margin:0 auto 3rem;">Tag us for a chance to be featured.</p>
+    </div>
+    <div class="gallery-grid reveal">
+      <div class="gallery-item">
+        <div class="gallery-bg" style="background: linear-gradient(135deg, #ff4da6, #ff8c00);">&#127796;</div>
+        <div class="gallery-overlay"><span>&#128248;</span></div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-bg" style="background: linear-gradient(135deg, #a855f7, #ec4899);">&#127754;</div>
+        <div class="gallery-overlay"><span>&#128248;</span></div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-bg" style="background: linear-gradient(135deg, #06b6d4, #3b82f6);">&#127965;</div>
+        <div class="gallery-overlay"><span>&#128248;</span></div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-bg" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">&#9728;&#65039;</div>
+        <div class="gallery-overlay"><span>&#128248;</span></div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-bg" style="background: linear-gradient(135deg, #10b981, #06b6d4);">&#127802;</div>
+        <div class="gallery-overlay"><span>&#128248;</span></div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-bg" style="background: linear-gradient(135deg, #ec4899, #a855f7);">&#127774;</div>
+        <div class="gallery-overlay"><span>&#128248;</span></div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-bg" style="background: linear-gradient(135deg, #f59e0b, #10b981);">&#127796;</div>
+        <div class="gallery-overlay"><span>&#128248;</span></div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-bg" style="background: linear-gradient(135deg, #3b82f6, #a855f7);">&#127754;</div>
+        <div class="gallery-overlay"><span>&#128248;</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Newsletter -->
+  <section id="newsletter">
+    <div class="reveal">
+      <p class="section-label" style="text-align:center;">Stay in the Loop</p>
+      <h2 class="section-title" style="text-align:center;">Get 15% Off Your First Order</h2>
+      <p class="section-subtitle" style="margin:0 auto 2rem; text-align:center;">Subscribe to our newsletter for exclusive drops, sales, and beach inspo.</p>
+      <form class="newsletter-form" onsubmit="event.preventDefault(); this.querySelector('button').textContent='Subscribed!'; this.querySelector('input').value='';">
+        <input type="email" placeholder="Enter your email..." required />
+        <button type="submit">Subscribe</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo">SUNKISSED</div>
+        <p>Born from sun, salt, and self-love. SUNKISSED crafts daring micro bikinis for the fearless. Life's too short for boring swimwear.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Shop</h5>
+        <a href="#">New Arrivals</a>
+        <a href="#">Bestsellers</a>
+        <a href="#">Sale</a>
+        <a href="#">Gift Cards</a>
+      </div>
+      <div class="footer-col">
+        <h5>Help</h5>
+        <a href="#">Size Guide</a>
+        <a href="#">Shipping</a>
+        <a href="#">Returns</a>
+        <a href="#">FAQ</a>
+      </div>
+      <div class="footer-col">
+        <h5>Company</h5>
+        <a href="#">About Us</a>
+        <a href="#">Sustainability</a>
+        <a href="#">Careers</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 SUNKISSED. All rights reserved.</span>
+      <div class="social-links">
+        <a href="#" title="Instagram">&#9679;</a>
+        <a href="#" title="TikTok">&#9679;</a>
+        <a href="#" title="Twitter">&#9679;</a>
+        <a href="#" title="Pinterest">&#9679;</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Action Button -->
+  <button class="fab" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">&#8593;</button>
+
+  <!-- ========== JAVASCRIPT ========== -->
+  <script>
+    // ---- Custom Cursor ----
+    const dot = document.getElementById('cursorDot');
+    const ring = document.getElementById('cursorRing');
+    let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+    document.addEventListener('mousemove', e => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      dot.style.left = mouseX - 4 + 'px';
+      dot.style.top = mouseY - 4 + 'px';
+    });
+
+    function animateRing() {
+      ringX += (mouseX - ringX) * 0.15;
+      ringY += (mouseY - ringY) * 0.15;
+      ring.style.left = ringX - 20 + 'px';
+      ring.style.top = ringY - 20 + 'px';
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    // Enlarge cursor on hoverable elements
+    document.querySelectorAll('a, button, .product-card, .collection-card, .gallery-item, .color-dot').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        ring.style.width = '60px';
+        ring.style.height = '60px';
+        ring.style.left = ringX - 30 + 'px';
+        ring.style.top = ringY - 30 + 'px';
+        dot.style.transform = 'scale(2)';
+      });
+      el.addEventListener('mouseleave', () => {
+        ring.style.width = '40px';
+        ring.style.height = '40px';
+        dot.style.transform = 'scale(1)';
+      });
+    });
+
+    // ---- Particle System ----
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    class Particle {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2 + 0.5;
+        this.speedX = (Math.random() - 0.5) * 0.5;
+        this.speedY = (Math.random() - 0.5) * 0.5;
+        this.opacity = Math.random() * 0.5 + 0.1;
+        this.hue = Math.random() * 60 + 320; // pinks and magentas
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+          this.reset();
+        }
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = `hsla(${this.hue}, 100%, 70%, ${this.opacity})`;
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < 80; i++) {
+      particles.push(new Particle());
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+
+      // Draw connections
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 120) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(255, 77, 166, ${0.08 * (1 - dist / 120)})`;
+            ctx.lineWidth = 0.5;
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // ---- Navbar hide/show on scroll ----
+    let lastScroll = 0;
+    const nav = document.getElementById('mainNav');
+    window.addEventListener('scroll', () => {
+      const currentScroll = window.pageYOffset;
+      if (currentScroll > lastScroll && currentScroll > 80) {
+        nav.classList.add('hidden');
+      } else {
+        nav.classList.remove('hidden');
+      }
+      lastScroll = currentScroll;
+    });
+
+    // ---- Scroll Reveal ----
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+
+    // ---- Countdown Timer ----
+    function startCountdown() {
+      // 24-hour countdown that resets
+      const endTime = new Date();
+      endTime.setHours(endTime.getHours() + 24);
+      const storedEnd = localStorage.getItem('sunkissed-sale-end');
+      let targetTime;
+      if (storedEnd && new Date(storedEnd) > new Date()) {
+        targetTime = new Date(storedEnd);
+      } else {
+        targetTime = endTime;
+        localStorage.setItem('sunkissed-sale-end', endTime.toISOString());
+      }
+
+      function update() {
+        const now = new Date();
+        const diff = targetTime - now;
+        if (diff <= 0) {
+          localStorage.removeItem('sunkissed-sale-end');
+          startCountdown();
+          return;
+        }
+        const h = Math.floor(diff / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
+        document.getElementById('cd-mins').textContent = String(m).padStart(2, '0');
+        document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
+      }
+      update();
+      setInterval(update, 1000);
+    }
+    startCountdown();
+
+    // ---- Quick Add button ripple + cart count ----
+    let cartCount = 0;
+    document.querySelectorAll('.quick-add').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        cartCount++;
+        document.querySelector('.cart-btn').innerHTML = `<span class="shine"></span>&#128722; Cart (${cartCount})`;
+        btn.textContent = 'Added!';
+        btn.style.background = '#10b981';
+        setTimeout(() => {
+          btn.textContent = '+ Quick Add';
+          btn.style.background = '';
+        }, 1500);
+      });
+    });
+
+    // ---- Tilt effect on product cards ----
+    document.querySelectorAll('.product-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = (y - centerY) / 15;
+        const rotateY = (centerX - x) / 15;
+        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-10px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+
+    // ---- Color dot selection ----
+    document.querySelectorAll('.color-dot').forEach(dot => {
+      dot.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const parent = dot.closest('.product-colors');
+        parent.querySelectorAll('.color-dot').forEach(d => d.style.borderColor = 'transparent');
+        dot.style.borderColor = '#fff';
+      });
+    });
+  </script>
+</body>
+</html>
